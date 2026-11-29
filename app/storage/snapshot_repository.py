@@ -8,7 +8,21 @@ class SnapshotRepository:
     def __init__(self, database: Database):
         self.database = database
 
-    def save_snapshot(self, timestamp: datetime) -> int:
+    def save_snapshot(
+        self,
+        timestamp: datetime,
+        connection=None,
+    ) -> int:
+        if connection is not None:
+            cursor = connection.execute(
+                """
+                INSERT INTO snapshots (timestamp)
+                VALUES (?)
+                """,
+                (timestamp.isoformat(),),
+            )
+            return cursor.lastrowid
+
         with self.database.connect() as connection:
             cursor = connection.execute(
                 """

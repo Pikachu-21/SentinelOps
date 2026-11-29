@@ -1,11 +1,12 @@
 
-from datetime import datetime, timezone
-
 from app.core.engine import MonitoringEngine
 from app.storage.database import Database
 from app.storage.metric_repository import MetricRepository
 from app.storage.process_repository import ProcessRepository
 from app.storage.snapshot_repository import SnapshotRepository
+from app.storage.snapshot_persistence_service import (
+    SnapshotPersistenceService,
+)
 
 
 def main():
@@ -16,28 +17,18 @@ def main():
     metric_repository = MetricRepository(database)
     process_repository = ProcessRepository(database)
 
+    persistence_service = SnapshotPersistenceService(database)
+
     engine = MonitoringEngine()
     snapshot = engine.collect_snapshot()
 
-    snapshot_id = snapshot_repository.save_snapshot(
-        snapshot.timestamp
-    )
-
-    metric_count = metric_repository.save_metrics(
-        snapshot_id,
-        snapshot.metrics,
-    )
-
-    process_count = process_repository.save_processes(
-        snapshot_id,
-        snapshot.processes,
-    )
+    result = persistence_service.save_snapshot(snapshot)
 
     print("\n=== SENTINELOPS HISTORICAL DATA VERIFICATION ===")
 
-    print(f"\nCreated snapshot: {snapshot_id}")
-    print(f"Metrics persisted: {metric_count}")
-    print(f"Processes persisted: {process_count}")
+    print(f"\nCreated snapshot: {result.snapshot_id}")
+    print(f"Metrics persisted: {result.metrics_saved}")
+    print(f"Processes persisted: {result.processes_saved}")
 
     print("\n--- Recent Snapshots ---")
 
@@ -62,7 +53,7 @@ def main():
     print("\n--- Retrieved Processes ---")
 
     processes = process_repository.get_processes(
-        snapshot_id=snapshot_id,
+        snapshot_id=result.snapshot_id,
         limit=10,
     )
 

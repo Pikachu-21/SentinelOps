@@ -11,6 +11,7 @@ class ProcessRepository:
         self,
         snapshot_id: int,
         processes: list[ProcessInfo],
+        connection=None,
     ) -> int:
         if not processes:
             return 0
@@ -26,7 +27,7 @@ class ProcessRepository:
             for process in processes
         ]
 
-        with self.database.connect() as connection:
+        if connection is not None:
             connection.executemany(
                 """
                 INSERT INTO processes (
@@ -40,6 +41,22 @@ class ProcessRepository:
                 """,
                 records,
             )
+            return len(records)
+
+        with self.database.connect() as connection:
+            connection.executemany(
+                """
+                INSERT INTO processes (
+                    snapshot_id,
+                    pid,
+                    name,
+                    cpu_percent,
+                    memory_mb
+                )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            records,
+        )
 
         return len(records)
 

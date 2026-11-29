@@ -12,6 +12,7 @@ class MetricRepository:
         self,
         snapshot_id: int,
         metrics: list[Metric],
+        connection=None,
     ) -> int:
         if not metrics:
             return 0
@@ -27,6 +28,23 @@ class MetricRepository:
             )
             for metric in metrics
         ]
+
+        if connection is not None:
+            connection.executemany(
+                """
+                INSERT INTO metrics (
+                    snapshot_id,
+                    name,
+                    value,
+                    unit,
+                    timestamp,
+                    source
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                records,
+            )
+            return len(records)
 
         with self.database.connect() as connection:
             connection.executemany(

@@ -370,3 +370,22 @@ Implemented historical data retrieval functionality across all three persistence
 - Live verification persisted 8 metrics and 21 processes under a newly generated snapshot record and retrieved historical data successfully.
 
 **Outcome:** SentinelOps can now persist and retrieve historical system metrics, process information, and snapshot records using SQLite.
+
+### 2.6 Integrated Persistence Workflow — Completed
+
+**Objective:** Introduce a centralized persistence service to coordinate the storage of system snapshots, metrics, and process information within a single atomic database transaction.
+
+**Implementation:**
+- Implemented `SnapshotPersistenceService` to coordinate all three repositories.
+- Added `SnapshotPersistenceResult` as an immutable result model containing the snapshot ID and persistence counts.
+- Reused a single SQLite database connection across all repository operations.
+- Ensured transaction atomicity: successful operations commit together, while any insertion failure triggers a complete rollback.
+- Updated `verify_history.py` to use the centralized persistence service.
+
+**Validation:**
+- Verified successful persistence of snapshots, metrics, and processes.
+- Tested rollback when metric insertion fails.
+- Tested rollback when process insertion fails after snapshot and metric insertion.
+- Confirmed all 49 automated tests pass.
+
+**Outcome:** SentinelOps now supports atomic persistence of complete monitoring snapshots, preventing partially stored monitoring records and improving data consistency.
