@@ -298,3 +298,33 @@ SentinelOps now supports batch persistence of system metrics through a dedicated
 - Historical metric retrieval methods are not yet implemented.
 - Repository operations are not yet integrated into the MonitoringEngine's collection workflow.
 - Snapshot creation and metric insertion are not yet coordinated as a single transaction.
+
+
+## Milestone 2.4 — Process Repository
+
+### Objective
+Implement a dedicated repository for persisting process-level monitoring information into the SQLite database.
+
+### Implementation
+- Created `app/storage/process_repository.py`.
+- Implemented the `ProcessRepository` class with dependency injection.
+- Implemented batch process insertion using `executemany()`.
+- Associated process records with their corresponding snapshot identifiers.
+- Used parameterized SQL queries.
+- Leveraged the existing database connection manager for transaction handling.
+
+### Testing and Validation
+- Tested batch insertion of multiple processes.
+- Tested empty process list handling.
+- Verified preservation of PID, process name, CPU utilization and memory usage.
+- Tested transaction rollback when duplicate process identifiers violate the composite primary key.
+- Ran the complete pytest suite: 28 tests passed.
+- Live validation performed using processes collected by MonitoringEngine and persisted through ProcessRepository.
+
+### Outcome
+SentinelOps now supports persistent storage of both system metrics and process-level monitoring information.
+
+### Limitations
+- Historical process retrieval methods are not yet implemented.
+- Repository operations are not yet integrated into the MonitoringEngine workflow.
+- Snapshot creation and associated data persistence are not yet coordinated as a single transaction.
