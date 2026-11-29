@@ -225,3 +225,45 @@ Aggregate metrics and process information are combined into a `SystemSnapshot` o
 ### Outcome
 
 Successfully consolidated the individual collectors into a unified monitoring engine. SentinelOps now produces structured collection snapshots containing CPU, memory, disk, and process information while maintaining isolation between collection components. The engine provides the foundational interface for subsequent persistence, API integration, monitoring rules, and automated collection.
+
+## Milestone 2.1 — Database Initialization
+
+### Objective
+Establish a reliable database infrastructure for SentinelOps using SQLite, including configurable database paths, connection lifecycle management, and transaction handling.
+
+### Implementation
+- Created `app/storage/database.py` to encapsulate database configuration and connection management.
+- Implemented configurable database paths using a default project-relative location and the `SENTINELOPS_DB_PATH` environment variable.
+- Automatically created missing parent directories during database initialization.
+- Implemented a custom connection context manager to manage connection lifecycle.
+- Enabled named-row access using `sqlite3.Row`.
+- Enabled SQLite foreign-key enforcement through connection-level configuration.
+- Implemented automatic transaction commits on successful operations.
+- Implemented transaction rollback on exceptions.
+- Ensured connections are closed after use.
+- Created `verify_database.py` to validate live database initialization.
+
+### Testing and Validation
+- Verified database file creation.
+- Verified named-row access.
+- Verified successful transaction commits.
+- Verified transaction rollback behavior.
+- Ran the complete pytest suite: 16 tests passed at the completion of this milestone.
+- Successfully executed the live database initialization script.
+
+### Outcome
+SentinelOps now has a reusable SQLite database connection layer with configurable storage paths, transaction management, and connection lifecycle handling. This provides the foundation for schema creation and subsequent persistence operations.
+
+### Limitations
+- Database tables and schema were not yet defined at this milestone.
+- Metric and process persistence were not yet implemented.
+- Historical querying and database migrations were not yet implemented.
+
+
+Metric(
+    name="cpu_usage",
+    value=40.0,
+    unit="percent",
+    timestamp=...,
+    source="cpu",
+)
