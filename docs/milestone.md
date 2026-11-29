@@ -437,3 +437,50 @@ Three new SQLite tables were introduced:
 **Outcome:** Established the data-model and database foundation for the rule evaluation engine and incident lifecycle management.
 
 **Next milestone:** 3.2 — Monitoring Rule Repository.
+
+### Milestone 3.2 — Monitoring Rule Repository
+
+**Status: Completed**
+
+Implemented the repository layer responsible for persisting, retrieving, and managing monitoring rules in SQLite.
+
+**Implementation:**
+
+Created `app/storage/rule_repository.py` with the following operations:
+
+- `create_rule()`: Persists a new monitoring rule.
+- `get_rule()`: Retrieves a rule using its unique identifier.
+- `get_rules()`: Retrieves all rules, with optional filtering for enabled rules.
+- `update_rule()`: Updates an existing rule's configuration.
+- `set_rule_enabled()`: Enables or disables a rule without deleting its history.
+
+**Design and engineering decisions:**
+
+- Repository methods return strongly typed `MonitoringRule` objects instead of exposing raw database records.
+- SQL queries use parameterized values.
+- UTC timestamps are generated when rules are created.
+- Write operations support optional caller-managed SQLite connections.
+- Repository methods respect transaction ownership and support rollback.
+- Duplicate rule identifiers are prevented by database primary-key constraints.
+- Missing rules are handled through explicit return values rather than unnecessary exceptions.
+
+**Testing and verification:**
+
+Created `tests/test_rule_repository.py` with 17 tests covering:
+
+- Rule creation and persistence.
+- Disabled-rule persistence.
+- Duplicate identifier handling.
+- Caller-managed transactions and rollback.
+- Rule retrieval and missing-rule handling.
+- Listing and filtering enabled rules.
+- Rule configuration updates.
+- Enabling and disabling rules.
+- Invalid enable/disable arguments.
+
+**Outcome:** Established a dedicated persistence layer for configurable monitoring rules, separating database operations from future evaluation and incident-management logic.
+
+**Verification:** Complete test suite passed — 66/66 tests.
+
+**Next milestone:** 3.3 — Rule Evaluation Engine.
+
