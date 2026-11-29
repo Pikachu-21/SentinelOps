@@ -1,36 +1,30 @@
 
-from app.collectors.cpu import CPUCollector
-from app.collectors.memory import MemoryCollector
-from app.collectors.disk import DiskCollector
-from app.collectors.process import ProcessCollector
+from app.core.engine import MonitoringEngine
 
 
 def main():
-    collectors = [
-        CPUCollector(),
-        MemoryCollector(),
-        DiskCollector(),
-    ]
+    engine = MonitoringEngine()
+    snapshot = engine.collect_snapshot()
 
-    for collector in collectors:
-        print(f"\nCollector: {collector.__class__.__name__}")
-        metrics = collector.collect()
+    print(
+        f"\nCollection Snapshot: "
+        f"{snapshot.timestamp.isoformat()}"
+    )
 
-        for metric in metrics:
-            print(
-                f"{metric.name}: {metric.value:.2f} "
-                f"{metric.unit} | source={metric.source} "
-                f"| time={metric.timestamp.isoformat()}"
-            )
+    print("\nSystem Metrics")
 
-    process_collector = ProcessCollector()
-    processes = process_collector.collect()
+    for metric in snapshot.metrics:
+        print(
+            f"{metric.name}: {metric.value:.2f} "
+            f"{metric.unit} | source={metric.source} "
+            f"| time={metric.timestamp.isoformat()}"
+        )
 
-    print("\nCollector: ProcessCollector")
-    print(f"Processes discovered: {len(processes)}")
+    print("\nProcess Monitoring")
+    print(f"Processes discovered: {len(snapshot.processes)}")
 
     top_processes = sorted(
-        processes,
+        snapshot.processes,
         key=lambda process: process.memory_mb,
         reverse=True,
     )[:10]

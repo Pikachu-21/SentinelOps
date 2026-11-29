@@ -163,3 +163,65 @@ Extend SentinelOps with process-level monitoring capabilities by collecting indi
 ### Outcome
 
 Successfully introduced process-level monitoring into SentinelOps. The project now supports aggregate CPU, memory and disk metrics alongside individual process snapshots. The generic collector interface allows the system to accommodate multiple data types, while defensive handling of transient process errors improves collection resilience.
+
+## Milestone 1.4: Collection Integration and Refinement
+
+**Status:** Completed  
+**Phase:** Phase 1 – Metrics Collection Engine
+
+### Objective
+Integrate the individual system metric and process collectors into a unified monitoring engine capable of producing structured collection snapshots and handling component failures independently.
+
+### Implementation
+
+- **System Snapshot Model:** Introduced an immutable `SystemSnapshot` dataclass containing collection timestamps, system metrics, and process information.
+- **Monitoring Engine:** Implemented a central orchestration component responsible for invoking the individual collectors and assembling collection results.
+- **Collector Integration:** Integrated CPU, memory, disk, and process collectors into a unified collection cycle.
+- **Failure Isolation:** Implemented exception handling to allow remaining collectors to operate when an individual collector fails unexpectedly.
+- **Snapshot Timestamping:** Records a timezone-aware UTC timestamp at the beginning of each collection cycle.
+- **Unified Entry Point:** Refactored the verification script to use the monitoring engine rather than directly invoking individual collectors.
+- **Structured Output:** Consolidated aggregate system metrics and process snapshots into a single collection result.
+
+### Architecture
+
+The monitoring engine coordinates the following components:
+
+- CPU Collector
+- Memory Collector
+- Disk Collector
+- Process Collector
+
+Aggregate metrics and process information are combined into a `SystemSnapshot` object.
+
+### Testing and Validation
+
+- Implemented tests for successful snapshot generation and collector integration.
+- Simulated unexpected metric collector failures.
+- Simulated process collector failures.
+- Verified that remaining collection operations continue despite isolated failures.
+- Executed the complete project test suite successfully.
+- Validated live collection through the unified verification script.
+
+**Test Results:** 12/12 tests passed.
+
+### Technical Stack
+
+- Python
+- psutil
+- pytest
+- unittest.mock
+- dataclasses
+- Generic typing
+- logging
+- Git and GitHub Codespaces
+
+### Limitations
+
+- Collection is currently sequential rather than concurrent.
+- Snapshot timestamps represent the beginning of a collection cycle, while individual metrics retain their own timestamps.
+- Collection failures are logged but are not yet represented as structured collector health statuses in the snapshot.
+- Collection is currently triggered manually through the verification script rather than through a scheduled monitoring loop.
+
+### Outcome
+
+Successfully consolidated the individual collectors into a unified monitoring engine. SentinelOps now produces structured collection snapshots containing CPU, memory, disk, and process information while maintaining isolation between collection components. The engine provides the foundational interface for subsequent persistence, API integration, monitoring rules, and automated collection.
