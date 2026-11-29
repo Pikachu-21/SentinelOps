@@ -132,3 +132,87 @@ def test_duplicate_process_rolls_back_batch(repository):
         ).fetchall()
 
     assert len(rows) == 0
+
+
+def test_get_processes_returns_snapshot_records(repository):
+    repo, database, snapshot_id = repository
+
+    processes = [
+        make_process(1001, "python", 20.0, 100.0),
+        make_process(1002, "bash", 5.0, 25.0),
+    ]
+
+    repo.save_processes(snapshot_id, processes)
+
+    results = repo.get_processes(snapshot_id)
+
+    assert len(results) == 2
+    assert all(isinstance(p, ProcessInfo) for p in results)
+
+
+def test_get_processes_orders_by_cpu_usage(repository):
+    repo, database, snapshot_id = repository
+
+    processes = [
+        make_process(1001, "low-cpu", 5.0, 50.0),
+        make_process(1002, "high-cpu", 80.0, 100.0),
+        make_process(1003, "medium-cpu", 30.0, 75.0),
+    ]
+
+    repo.save_processes(snapshot_id, processes)
+
+    results = repo.get_processes(snapshot_id)
+
+    assert results[0].name == "high-cpu"
+    assert results[1].name == "medium-cpu"
+    assert results[2].name == "low-cpu"
+
+
+def test_get_processes_filters_by_name(repository):
+    repo, database, snapshot_id = repository
+
+    processes = [
+        make_process(1001, "python", 20.0, 100.0),
+        make_process(1002, "bash", 5.0, 25.0),
+        make_process(1003, "python", 30.0, 150.0),
+    ]
+
+    repo.save_processes(snapshot_id, processes)
+
+    results = repo.get_processes(
+        snapshot_id,
+        process_name="python",
+    )
+
+    assert len(results) == 2
+    assert all(p.name == "python" for p in results)
+
+
+def test_get_processes_respects_limit(repository):
+    repo, database, snapshot_id = repository
+
+    processes = [
+        make_process(
+            1000 + i,
+            f"process-{i}",
+            float(i * 10),
+            50.0,
+        )
+        for i in range(5)
+    ]
+
+    repo.save_processes(snapshot_id, processes)
+
+    results = repo.get_processes(
+        snapshot_id,
+        limit=3,
+    )
+
+    assert len(results) == 3
+
+
+def test_get_processes_rejects_invalid_limit(repository):
+    repo, database, snapshot_id = repository
+
+    with pytest.raises(ValueError):
+        repo.get_processes(snapshot_id, limit=0)

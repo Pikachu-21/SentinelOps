@@ -328,3 +328,45 @@ SentinelOps now supports persistent storage of both system metrics and process-l
 - Historical process retrieval methods are not yet implemented.
 - Repository operations are not yet integrated into the MonitoringEngine workflow.
 - Snapshot creation and associated data persistence are not yet coordinated as a single transaction.
+
+### Phase 2.5 — Historical Data Retrieval
+
+**Status:** Completed
+
+Implemented historical data retrieval functionality across all three persistence repositories.
+
+**1. MetricRepository**
+- Retrieve historical metrics from SQLite.
+- Filter records by metric name.
+- Filter records using start and end timestamps.
+- Return records in chronological order.
+- Support configurable result limits.
+- Reconstruct database records into Metric objects.
+
+**2. ProcessRepository**
+- Retrieve processes belonging to a specific snapshot.
+- Filter processes by name.
+- Sort processes by CPU utilization.
+- Support configurable result limits.
+- Reconstruct database records into ProcessInfo objects.
+
+**3. SnapshotRepository**
+- Create snapshot records and retrieve generated snapshot IDs.
+- Retrieve historical snapshots.
+- Filter snapshots by timestamp range.
+- Return snapshots in newest-first order.
+- Support configurable result limits.
+
+**4. Data Models**
+- Introduced SnapshotRecord as a dedicated database representation.
+- Preserved SystemSnapshot as the in-memory representation of a monitoring collection cycle.
+- Maintained separation between collection models and persistence models.
+
+**5. Validation**
+- Added automated tests for all repository retrieval operations.
+- Verified chronological ordering, filtering, result limits, and invalid input handling.
+- Full automated test suite: 45 tests passed.
+- Successfully executed verify_history.py against the SQLite database.
+- Live verification persisted 8 metrics and 21 processes under a newly generated snapshot record and retrieved historical data successfully.
+
+**Outcome:** SentinelOps can now persist and retrieve historical system metrics, process information, and snapshot records using SQLite.
