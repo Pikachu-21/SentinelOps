@@ -104,3 +104,62 @@ Filesystem metrics currently reflect the filesystem accessible within the runnin
 ### Outcome
 
 Successfully extended the SentinelOps monitoring engine to support disk monitoring alongside CPU and memory collection. The disk collector introduces configurable filesystem targeting and graceful error handling, laying the groundwork for monitoring rules, incident detection, and persistent metric storage.
+
+## Milestone 1.3: Process Monitoring
+
+**Status:** Completed  
+**Phase:** Phase 1 – Metrics Collection Engine
+
+### Objective
+Extend SentinelOps with process-level monitoring capabilities by collecting individual process CPU and memory usage, identifying processes using PID and name, and handling transient process-related errors.
+
+### Implementation
+
+- **Process Data Model:** Introduced an immutable `ProcessInfo` dataclass to represent process snapshots.
+- **Generic Collector Interface:** Refactored `BaseCollector` to use Python generics, supporting collectors that return different structured data types.
+- **Process Discovery:** Implemented process enumeration using `psutil.process_iter()`.
+- **CPU Monitoring:** Captures process CPU utilization using `psutil`.
+- **Memory Monitoring:** Captures resident memory usage (RSS) and converts it into MB.
+- **Process Identification:** Records process IDs and names.
+- **Error Handling:** Handles `NoSuchProcess`, `AccessDenied`, and `ZombieProcess` exceptions to prevent individual process failures from interrupting collection.
+- **Filtering:** Skips process entries with unavailable required attributes.
+- **Live Validation:** Extended the verification script to display the ten processes consuming the most resident memory.
+
+### Process Information Collected
+
+| Attribute | Description | Unit |
+|---|---|---|
+| PID | Process identifier | Integer |
+| Name | Process name | String |
+| CPU Usage | CPU utilization | Percent |
+| Memory Usage | Resident memory consumption | MB |
+
+### Testing and Validation
+
+- Implemented unit tests for structured process information, missing attributes, and process disappearance.
+- Simulated process termination during collection using mocked exceptions.
+- Successfully executed the complete test suite.
+- Validated live process discovery and memory-based sorting within the Codespace environment.
+
+**Test Results:** 9/9 tests passed.
+
+### Technical Stack
+
+- Python
+- psutil
+- pytest
+- unittest.mock
+- dataclasses
+- Generic typing
+- logging
+- Git and GitHub Codespaces
+
+### Limitations
+
+- Process CPU readings may initially report zero until subsequent sampling establishes a baseline.
+- Process visibility and resource measurements depend on permissions and the process namespace available within the running Codespace.
+- RSS measurements may include shared memory pages.
+
+### Outcome
+
+Successfully introduced process-level monitoring into SentinelOps. The project now supports aggregate CPU, memory and disk metrics alongside individual process snapshots. The generic collector interface allows the system to accommodate multiple data types, while defensive handling of transient process errors improves collection resilience.

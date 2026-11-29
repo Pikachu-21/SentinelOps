@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
+from typing import Generic, TypeVar
 
-from app.models.metric import Metric
+T = TypeVar("T")
 
 
-class BaseCollector(ABC):
-
+class BaseCollector(ABC, Generic[T]):
     @abstractmethod
-    def collect(self) -> list[Metric]:
-        """Collect and return system metrics."""
+    def collect(self) -> list[T]:
+        """Collect and return structured data."""
         raise NotImplementedError
