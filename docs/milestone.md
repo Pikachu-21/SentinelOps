@@ -267,3 +267,34 @@ Metric(
     timestamp=...,
     source="cpu",
 )
+
+## Milestone 2.3.1 — Metric Repository
+
+### Objective
+Implement a dedicated repository responsible for persisting collected system metrics into the SQLite database.
+
+### Implementation
+- Created `app/storage/metric_repository.py`.
+- Implemented the `MetricRepository` class with dependency injection of the Database instance.
+- Implemented batch metric insertion using `executemany()`.
+- Associated metric records with their corresponding snapshot identifiers.
+- Converted Python datetime objects into ISO 8601 timestamp strings.
+- Used parameterized SQL queries.
+- Leveraged the existing database connection manager for transaction handling.
+
+### Testing and Validation
+- Tested batch insertion of multiple metrics.
+- Tested empty batch handling.
+- Verified preservation of metric values, units, sources, and timestamps.
+- Tested transaction rollback when a partially executed batch violates database constraints.
+- Ran the complete pytest suite: 24 tests passed.
+- Live validation performed using metrics collected by MonitoringEngine and persisted through MetricRepository.
+
+### Outcome
+SentinelOps now supports batch persistence of system metrics through a dedicated repository. Metric data can be associated with collection snapshots and stored in SQLite with transaction protection.
+
+### Limitations
+- Process persistence is not yet implemented.
+- Historical metric retrieval methods are not yet implemented.
+- Repository operations are not yet integrated into the MonitoringEngine's collection workflow.
+- Snapshot creation and metric insertion are not yet coordinated as a single transaction.
