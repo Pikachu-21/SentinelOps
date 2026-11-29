@@ -389,3 +389,51 @@ Implemented historical data retrieval functionality across all three persistence
 - Confirmed all 49 automated tests pass.
 
 **Outcome:** SentinelOps now supports atomic persistence of complete monitoring snapshots, preventing partially stored monitoring records and improving data consistency.
+
+### Phase 3: Rule-Based Monitoring and Incident Management
+
+#### Milestone 3.1 — Monitoring Rule Models and Database Schema
+
+**Status: Completed**
+
+Implemented the foundational data models and database schema required for rule-based monitoring and incident management.
+
+**Models introduced:**
+- `MonitoringRule`: Represents a configurable monitoring rule, including its metric, comparison operator, threshold, severity, duration, and enabled state.
+- `RuleEvaluation`: Represents the outcome of evaluating a monitoring rule against an observed metric.
+
+**Database schema additions:**
+
+Three new SQLite tables were introduced:
+
+1. `monitoring_rules`
+   - Stores monitoring rule definitions and configuration.
+   - Supports comparison operators: `>`, `>=`, `<`, `<=`, and `==`.
+   - Supports `info`, `warning`, and `critical` severity levels.
+   - Stores rule duration and enabled state.
+
+2. `rule_states`
+   - Persists rule evaluation state.
+   - Tracks pending violation start time, last evaluation time, and consecutive observation count.
+   - Supports duration-based evaluation across application restarts.
+
+3. `incidents`
+   - Stores triggered incident information and lifecycle state.
+   - Supports active and resolved incidents.
+   - Records triggering values, latest observed values, thresholds, and timestamps.
+
+**Database constraints and indexes:**
+- Added foreign-key relationships between rules, rule states, and incidents.
+- Added validation constraints for operators, severity, duration, and incident status.
+- Added indexes for incident lookup by rule and status, and incident creation time.
+- Added a partial unique index to enforce at most one active incident per monitoring rule.
+
+**Verification:**
+- Confirmed successful imports of both Phase 3 models.
+- Successfully initialized the extended SQLite schema.
+- Existing test suite passed: 49/49 tests.
+- Existing Phase 2 persistence functionality remains intact.
+
+**Outcome:** Established the data-model and database foundation for the rule evaluation engine and incident lifecycle management.
+
+**Next milestone:** 3.2 — Monitoring Rule Repository.
