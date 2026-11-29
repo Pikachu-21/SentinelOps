@@ -506,3 +506,55 @@ Implemented persistent rule evaluation state management.
 **Testing:**
 - 8 dedicated tests covering persistence, updates, resets, transactions, foreign-key enforcement, and model validation.
 - Full test suite: 74 tests passed before the final exception-specific test refinement.
+
+### Milestone 3.3.2 — Operator Comparison
+
+**Status:** Completed
+
+Implemented the comparison component of the Rule Evaluation Engine.
+
+**Component added:**
+- `RuleEvaluator` in `app/core/rule_evaluator.py`.
+
+**Supported operators:**
+- `>` — Greater than
+- `>=` — Greater than or equal to
+- `<` — Less than
+- `<=` — Less than or equal to
+- `==` — Equal to
+
+**Implementation details:**
+- Uses Python's standard `operator` module for comparison operations.
+- Validates operators against the supported operator definitions.
+- Raises a clear `ValueError` for unsupported operators.
+- Keeps comparison logic independent of duration tracking, persistence, and incident management.
+
+**Testing:**
+- 16 dedicated test scenarios covering all supported operators, threshold boundaries, and invalid operators.
+- Full test suite: 90 tests passed before the comparison implementation refinement.
+
+### Milestone 3.3.2 — Operator Comparison
+
+**Status:** Completed and verified
+
+Implemented the comparison component of the Rule Evaluation Engine.
+
+**Component added:**
+- `RuleEvaluator` in `app/core/rule_evaluator.py`.
+
+**Supported operators:**
+- `>` — Greater than
+- `>=` — Greater than or equal to
+- `<` — Less than
+- `<=` — Less than or equal to
+- `==` — Equal to
+
+**Implementation details:**
+- Uses Python's standard `operator` module for comparison operations.
+- Validates operators against the supported operator definitions.
+- Raises a clear `ValueError` for unsupported operators.
+- Keeps comparison logic independent of duration tracking, persistence, and incident management.
+
+**Testing:**
+- 16 dedicated test scenarios covering all supported operators, threshold boundaries, and invalid operators.
+- Full test suite: 90/90 tests passed after implementation refinement.
