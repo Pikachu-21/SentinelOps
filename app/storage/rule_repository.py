@@ -76,24 +76,22 @@ class RuleRepository:
     def get_rules(
         self,
         enabled_only: bool = False,
+        connection=None,
     ) -> list[MonitoringRule]:
-        query = """
-            SELECT *
-            FROM monitoring_rules
-        """
+        query = "SELECT * FROM monitoring_rules"
 
         if enabled_only:
             query += " WHERE enabled = 1"
 
         query += " ORDER BY created_at ASC, rule_id ASC"
 
-        with self.database.connect() as connection:
-            rows = connection.execute(query).fetchall()
+        if connection is not None:
+           rows = connection.execute(query).fetchall()
+        else:
+            with self.database.connect() as connection:
+                rows = connection.execute(query).fetchall()
 
-        return [
-            self._row_to_rule(row)
-            for row in rows
-        ]
+        return [self._row_to_rule(row) for row in rows]
 
     def update_rule(
         self,

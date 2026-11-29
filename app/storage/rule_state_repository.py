@@ -9,16 +9,23 @@ class RuleStateRepository:
     def __init__(self, database: Database):
         self.database = database
 
-    def get_state(self, rule_id: str) -> RuleState | None:
+    def get_state(
+        self,
+        rule_id: str,
+        connection=None,
+    ) -> RuleState | None:
         query = """
-            SELECT rule_id, pending_since, last_evaluated_at,
-                   consecutive_count
-            FROM rule_states
-            WHERE rule_id = ?
+                SELECT rule_id, pending_since, last_evaluated_at,
+                       consecutive_count
+                FROM rule_states
+                WHERE rule_id = ?
         """
 
-        with self.database.connect() as connection:
+        if connection is not None:
             row = connection.execute(query, (rule_id,)).fetchone()
+        else:
+            with self.database.connect() as connection:
+                row = connection.execute(query, (rule_id,)).fetchone()
 
         if row is None:
             return None
