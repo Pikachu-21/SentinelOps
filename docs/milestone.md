@@ -484,3 +484,25 @@ Created `tests/test_rule_repository.py` with 17 tests covering:
 
 **Next milestone:** 3.3 — Rule Evaluation Engine.
 
+### Milestone 3.3.1 — Rule State Model and Repository
+
+**Status:** Completed
+
+Implemented persistent rule evaluation state management.
+
+**Components added:**
+- `RuleState`: immutable data model representing a rule's pending violation state.
+- `RuleStateRepository`: repository responsible for retrieving, saving, updating, and resetting rule states.
+
+**Key capabilities:**
+- Tracks the first violating observation using `pending_since`.
+- Records the latest evaluated observation using `last_evaluated_at`.
+- Tracks consecutive violating observations.
+- Uses SQLite upsert operations to update existing state records.
+- Supports caller-managed database transactions.
+- Preserves transactional rollback behavior.
+- Enforces foreign-key relationships with monitoring rules.
+
+**Testing:**
+- 8 dedicated tests covering persistence, updates, resets, transactions, foreign-key enforcement, and model validation.
+- Full test suite: 74 tests passed before the final exception-specific test refinement.
