@@ -133,21 +133,28 @@ class RuleEvaluator:
                     connection=connection,
                 )
 
+                duration_satisfied = False
+
+                if condition_met and state.pending_since is not None:
+                    elapsed = metric.timestamp - state.pending_since
+
+                    duration_satisfied = (
+                        elapsed.total_seconds() >= rule.duration_seconds
+                    )
+
                 results.append(
                     RuleEvaluation(
-                        rule_id=rule.rule_id,
-                        metric_name=metric.name,
-                        observed_value=metric.value,
-                        threshold=rule.threshold,
-                        operator=rule.operator,
-                        severity=rule.severity,
-                        evaluated_at=metric.timestamp,
-                        condition_met=condition_met,
-                        duration_satisfied=(
-                            condition_met and rule.duration_seconds == 0
-                        ),
-                        pending_since=state.pending_since,
-                    )
+                    rule_id=rule.rule_id,
+                    metric_name=metric.name,
+                    observed_value=metric.value,
+                    threshold=rule.threshold,
+                    operator=rule.operator,
+                    severity=rule.severity,
+                    evaluated_at=metric.timestamp,
+                    condition_met=condition_met,
+                    duration_satisfied=duration_satisfied,
+                    pending_since=state.pending_since,
                 )
+            )
 
         return results

@@ -287,3 +287,91 @@ def test_rejects_out_of_order_observation(
 
     assert state.last_evaluated_at == base_time
     assert state.consecutive_count == 1
+
+def test_duration_not_yet_satisfied(
+    evaluator_setup, base_time
+):
+    _, _, state_repository, evaluator = evaluator_setup
+
+    first = make_metric(85.0, base_time)
+    second = make_metric(
+        90.0,
+        base_time + timedelta(seconds=30),
+    )
+
+    evaluator.evaluate([first])
+    results = evaluator.evaluate([second])
+
+    assert len(results) == 1
+    assert results[0].condition_met is True
+    assert results[0].duration_satisfied is False
+    assert results[0].pending_since == base_time
+
+def test_duration_satisfied_at_exact_boundary(
+    evaluator_setup, base_time
+):
+    _, _, state_repository, evaluator = evaluator_setup
+
+    first = make_metric(85.0, base_time)
+    second = make_metric(
+        90.0,
+        base_time + timedelta(seconds=60),
+    )
+
+    evaluator.evaluate([first])
+    results = evaluator.evaluate([second])
+
+    assert len(results) == 1
+    assert results[0].condition_met is True
+    assert results[0].duration_satisfied is True
+    assert results[0].pending_since == base_time
+
+def test_duration_satisfied_after_threshold(
+    evaluator_setup, base_time
+):
+    _, _, state_repository, evaluator = evaluator_setup
+
+    first = make_metric(85.0, base_time)
+    second = make_metric(
+        90.0,
+        base_time + timedelta(seconds=90),
+    )
+
+    evaluator.evaluate([first])
+    results = evaluator.evaluate([second])
+
+    assert len(results) == 1
+    assert results[0].condition_met is True
+    assert results[0].duration_satisfied is True
+    assert results[0].pending_since == base_time
+
+def test_duration_restarts_after_healthy_observation(
+    evaluator_setup, base_time
+):
+    _, _, state_repository, evaluator = evaluator_setup
+
+    evaluator.evaluate([
+        make_metric(85.0, base_time)
+    ])
+
+    evaluator.evaluate([
+        make_metric(
+            75.0,
+            base_time + timedelta(seconds=30),
+        )
+    ])
+
+    results = evaluator.evaluate([
+        make_metric(
+            90.0,
+            base_time + timedelta(seconds=90),
+        )
+    ])
+
+    assert len(results) == 1
+    assert results[0].condition_met is True
+    assert results[0].duration_satisfied is False
+
+    assert results[0].pending_since == (
+        base_time + timedelta(seconds=90)
+    )
