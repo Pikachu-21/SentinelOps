@@ -1,11 +1,13 @@
 from app.collectors.cpu import CPUCollector
 from app.collectors.memory import MemoryCollector
+from app.collectors.disk import DiskCollector
 
 
 def main():
     collectors = [
         CPUCollector(),
         MemoryCollector(),
+        DiskCollector(),
     ]
 
     for collector in collectors:
@@ -16,9 +18,8 @@ def main():
         for metric in metrics:
             print(
                 f"{metric.name}: {metric.value:.2f} "
-                f"{metric.unit} | "
-                f"source={metric.source} | "
-                f"time={metric.timestamp.isoformat()}"
+                f"{metric.unit} | source={metric.source} "
+                f"| time={metric.timestamp.isoformat()}"
             )
 
 
